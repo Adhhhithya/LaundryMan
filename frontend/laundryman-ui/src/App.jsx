@@ -32,6 +32,30 @@ function App() {
     }
   }
 
+  const submitFeedback = async (outcome) => {
+    try {
+      await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/feedback`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            fabric_id: 1, // demo-safe (we’ll wire real ID later)
+            outcome,
+            user_rating: outcome === "success" ? 5 : outcome === "minor_issue" ? 3 : 1,
+            comment: "UI feedback",
+          }),
+        }
+      )
+
+      alert("Thanks! Feedback recorded.")
+    } catch (err) {
+      alert("Failed to submit feedback")
+    }
+  }
+
   return (
     <div style={{ padding: "2rem", maxWidth: "600px" }}>
       <h1>LaundryMan 🧺</h1>
@@ -53,6 +77,19 @@ function App() {
             <li><b>Drying:</b> {result.drying_method}</li>
             <li><b>Risk:</b> {result.risk_level}</li>
           </ul>
+
+          <div style={{ marginTop: "1rem" }}>
+            <p>Was this recommendation helpful?</p>
+            <button onClick={() => submitFeedback("success")}>
+              👍 Worked well
+            </button>{" "}
+            <button onClick={() => submitFeedback("minor_issue")}>
+              😐 Minor issue
+            </button>{" "}
+            <button onClick={() => submitFeedback("failure")}>
+              👎 Didn’t work
+            </button>
+          </div>
         </div>
       )}
     </div>
