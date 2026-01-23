@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.fabric import router as fabric_router
+from app.api.inference import router as inference_router
 from app.db.database import Base, engine
 from app.models import fabric
 
@@ -13,6 +14,7 @@ def startup() -> None:
 
 
 app.include_router(fabric_router)
+app.include_router(inference_router)
 
 
 @app.get("/")
