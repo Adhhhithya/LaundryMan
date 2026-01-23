@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.db.database import Base, engine
+from app.models import fabric
 
 app = FastAPI(title="LaundryMan API")
 

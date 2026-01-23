@@ -5,6 +5,11 @@ __pycache__/
 env/
 backend/venv/
 
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
 # ML
 ml/data/*
 !ml/data/.gitkeep
