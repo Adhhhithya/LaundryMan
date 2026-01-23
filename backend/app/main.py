@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.fabric import router as fabric_router
 from app.api.feedback import router as feedback_router
@@ -7,6 +8,15 @@ from app.db.database import Base, engine
 from app.models import fabric, feedback
 
 app = FastAPI(title="LaundryMan API")
+
+# Allow frontend dev server to call the API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.on_event("startup")
