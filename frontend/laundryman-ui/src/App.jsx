@@ -3,22 +3,45 @@ import { useState } from "react";
 function App() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    setSelectedImage(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleCameraCapture = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    setSelectedImage(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
 
   const analyzeFabric = async () => {
+    if (!selectedImage) {
+      alert("Please upload or capture an image first");
+      return;
+    }
+
     setLoading(true);
     setResult(null);
 
+    const formData = new FormData();
+    formData.append("image", selectedImage);
+    formData.append("source", "upload");
+    formData.append("demo_mode", "true");
+
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/infer`,
+        `${import.meta.env.VITE_API_BASE_URL}/infer/image`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            image_path: "demo.jpg",
-          }),
+          body: formData,
         }
       );
 
@@ -47,8 +70,8 @@ function App() {
               outcome === "success"
                 ? 5
                 : outcome === "minor_issue"
-                ? 3
-                : 1,
+                  ? 3
+                  : 1,
             comment: "UI feedback",
           }),
         }
@@ -64,6 +87,36 @@ function App() {
     <div style={{ padding: "2rem", maxWidth: "600px" }}>
       <h1>LaundryMan 🧺</h1>
       <p>AI-powered fabric care assistant</p>
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>
+          <b>Upload Fabric Image</b><br />
+          <input type="file" accept="image/*" onChange={handleImageUpload} />
+        </label>
+
+        <br /><br />
+
+        <label>
+          <b>Use Camera</b><br />
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleCameraCapture}
+          />
+        </label>
+      </div>
+
+      {previewUrl && (
+        <div style={{ marginBottom: "1rem" }}>
+          <p><b>Preview:</b></p>
+          <img
+            src={previewUrl}
+            alt="Fabric preview"
+            style={{ width: "200px", borderRadius: "8px" }}
+          />
+        </div>
+      )}
 
       <button
         onClick={analyzeFabric}
@@ -92,14 +145,28 @@ function App() {
           >
             <h3>Recommended Care Profile</h3>
             <ul>
-              <li><b>Fabric:</b> {result.fabric_name}</li>
-              <li><b>Confidence:</b> {result.confidence}</li>
-              <li><b>Wash Temperature:</b> {result.wash_temp} °C</li>
-              <li><b>Spin Speed:</b> {result.spin_speed} RPM</li>
-              <li><b>Detergent:</b> {result.detergent_type}</li>
-              <li><b>Drying:</b> {result.drying_method}</li>
-              <li><b>Risk Level:</b> {result.risk_level}</li>
+              <li><b>Fabric:</b> {result.fabric_analysis.fabric_type}</li>
+              <li><b>Confidence:</b> {result.fabric_analysis.confidence}</li>
+              <li><b>Wash Temperature:</b> {result.wash_recommendation.wash_temperature} °C</li>
+              <li><b>Spin Speed:</b> {result.wash_recommendation.spin_speed} RPM</li>
+              <li><b>Detergent:</b> {result.wash_recommendation.detergent_type}</li>
+              <li><b>Drying:</b> {result.wash_recommendation.drying_method}</li>
+              <li><b>Risk Level:</b> {result.wash_recommendation.risk_level}</li>
             </ul>
+
+            {result.explainability?.gradcam_available && (
+              <div style={{ marginTop: "1rem" }}>
+                <h4>Model Attention (Explainability)</h4>
+                <img
+                  src={`${import.meta.env.VITE_API_BASE_URL}${result.explainability.gradcam_image_url}`}
+                  alt="Grad-CAM"
+                  style={{ width: "200px", borderRadius: "8px" }}
+                />
+                <p style={{ fontSize: "0.9rem" }}>
+                  {result.explainability.explanation}
+                </p>
+              </div>
+            )}
           </div>
 
           <div style={{ marginTop: "1rem" }}>
