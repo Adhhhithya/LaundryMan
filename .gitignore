@@ -5,6 +5,11 @@ __pycache__/
 env/
 backend/venv/
 backend/test_images/
+
+# Environment
+.env
+.env.local
+
 # Database
 *.db
 *.sqlite
