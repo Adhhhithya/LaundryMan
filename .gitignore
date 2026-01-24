@@ -27,3 +27,14 @@ dist/
 
 # OS
 .DS_Store
+
+# Temporary & Debug
+debug_*.py
+test_*.py
+output_*.json
+output.txt
+models.txt
+*.png
+!backend/app/static/gradcam/img_demo.png
+tmp/
+

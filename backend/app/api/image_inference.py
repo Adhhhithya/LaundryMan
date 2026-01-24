@@ -11,8 +11,9 @@ router = APIRouter(prefix="/infer", tags=["Image Inference"])
 async def infer_from_image(
     image: UploadFile = File(...),
     source: str = Form("upload"),
-    demo_mode: bool = Form(True)
+    demo_mode: str = Form("true")
 ):
+    demo_mode = demo_mode.lower() == "true"
     image_id = f"img_{uuid.uuid4().hex[:8]}"
 
     import os
