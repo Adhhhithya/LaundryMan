@@ -1,24 +1,26 @@
 from PIL import Image
 from app.services.rule_engine import generate_wash_recommendation
+from app.services.textilenet_service import detect_fabric
+from app.services.gemini import infer_soft_attributes
 
 def process_image(image_id: str, image_path: str, demo_mode: bool = True):
-    # Debug print as requested in previous steps (keeping it for visibility if needed, or removing if strictly following "cleanly UNDO")
-    # User said "What we KEEP: ... Rule engine ... API contracts".
-    # User said "Remove any logic like if demo_mode".
     
-    # ---- FABRIC UNDERSTANDING ----
-    # Placeholder until FabricNet-Nano is plugged in
-    fabric_type = "Unknown"
-    confidence = 0.7  # conservative default
-    thickness = "Medium"
-
+    # ---- FABRIC UNDERSTANDING WITH TEXTILENET ----
+    fabric_result = detect_fabric(image_path)
+    fabric_type = fabric_result["fabric"]
+    confidence = fabric_result["confidence"]
+    
+    # Infer thickness and texture from Gemini
+    gemini_notes = infer_soft_attributes(fabric_type, confidence)
+    thickness = "Medium"  # could parse from gemini_notes if needed
+    
     # ---- MOCK GRAD-CAM ----
     gradcam_path = "/static/gradcam/img_demo.png"
     
     explainability = {
         "gradcam_available": True,
         "gradcam_image_url": gradcam_path,
-        "explanation": "Highlighted regions indicate dense weave patterns"
+        "explanation": gemini_notes
     }
 
     # ---- DECISION ENGINE ----

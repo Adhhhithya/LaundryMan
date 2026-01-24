@@ -37,4 +37,5 @@ models.txt
 *.png
 !backend/app/static/gradcam/img_demo.png
 tmp/
+backend/tmp_uploads/
 
