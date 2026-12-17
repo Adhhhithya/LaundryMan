@@ -22,7 +22,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+#config
 TEMP_DIR = "tmp_uploads"
 os.makedirs(TEMP_DIR, exist_ok=True)
 
